@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>HGGSP Alpha - Système Flexible</title>
+    <style>
+        :root { --blue: #2563eb; --green: #16a34a; --red: #dc2626; --slate: #64748b; --light: #f8fafc; }
+        body { font-family: 'Inter', sans-serif; background: #ffffff; color: #1e293b; margin: 0; display: flex; height: 100vh; overflow: hidden; }
+        
+        /* Dashboard Latéral */
+        .sidebar { width: 320px; background: var(--light); border-right: 1px solid #e2e8f0; padding: 25px; display: flex; flex-direction: column; }
+        .nav-menu { margin-top: 20px; }
+        .nav-item { 
+            padding: 12px; margin-bottom: 8px; border-radius: 8px; 
+            color: var(--slate); font-weight: 500; cursor: pointer; 
+            transition: 0.3s; border: 1px solid transparent;
+        }
+        .nav-item:hover { background: #e2e8f0; color: var(--blue); }
+        .nav-item.active { background: var(--blue); color: white; opacity: 1; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2); }
+        
+        .stats-card { background: white; border: 1px solid #e2e8f0; padding: 15px; border-radius: 10px; margin-bottom: 10px; }
+        .stat-line { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px; }
+
+        /* Zone Principale */
+        .main-content { flex: 1; padding: 40px 60px; overflow-y: auto; display: flex; flex-direction: column; align-items: center; }
+        .container { width: 100%; max-width: 800px; }
+        
+        .target-box { background: #f0f7ff; border: 1px solid #bfdbfe; padding: 20px; border-radius: 12px; margin-bottom: 25px; }
+        .target-label { font-size: 0.7rem; color: var(--blue); font-weight: bold; text-transform: uppercase; margin-bottom: 5px; }
+        .target-text { font-size: 1.1rem; font-weight: 600; color: #1e3a8a; }
+
+        .choice { border: 1px solid #e2e8f0; padding: 15px; border-radius: 10px; margin-bottom: 10px; cursor: pointer; background: white; transition: 0.2s; }
+        .choice.selected { border-color: var(--blue); background: #f0f7ff; }
+        .choice.correct { border-color: var(--green); background: #f0fdf4; }
+        .choice.wrong { border-color: var(--red); background: #fef2f2; }
+
+        .progress-bar-bg { width: 100%; background: #e2e8f0; height: 8px; border-radius: 4px; margin-bottom: 30px; }
+        .progress-bar-fill { height: 100%; background: var(--blue); width: 0%; border-radius: 4px; transition: 0.4s; }
+        
+        .btn-action { background: var(--blue); color: white; border: none; padding: 16px; border-radius: 8px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        .btn-reset { margin-top: auto; padding: 10px; background: none; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; color: var(--slate); font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2 style="font-size: 1.1rem; color: var(--blue); margin-bottom: 10px;">HGGSP Alpha 2026</h2>
+        
+        <div class="stats-card">
+            <div class="stat-line"><span>Maîtrise :</span> <span id="xp" style="font-weight:bold">0</span> XP</div>
+            <div class="stat-line"><span>Précision :</span> <span id="pct">0%</span></div>
+        </div>
+
+        <div class="nav-menu">
+            <div class="nav-item" onclick="goToStep(0)" id="nav-0">0. Analyse Syntaxique</div>
+            <div class="nav-item" onclick="goToStep(1)" id="nav-1">1. Abstraction</div>
+            <div class="nav-item" onclick="goToStep(2)" id="nav-2">2. Paradoxes</div>
+            <div class="nav-item" onclick="goToStep(3)" id="nav-3">3. Problématique</div>
+            <div class="nav-item" onclick="goToStep(4)" id="nav-4">4. Introduction</div>
+        </div>
+        
+        <button class="btn-reset" onclick="location.reload()">🔄 Réinitialiser l'entraînement</button>
+    </div>
+
+    <div class="main-content">
+        <div class="container">
+            <div class="progress-bar-bg"><div id="fill" class="progress-bar-fill"></div></div>
+            <div id="exercise-zone">
+                </div>
+        </div>
+    </div>
+
+<script>
+    const modules = [
+        {
+            id: 0, title: "Analyse Syntaxique", 
+            target: "Sujet (Qui ?) : Les États / Objet (Quoi ?) : La Connaissance / Relation : Instrument de puissance.",
+            subject: "La connaissance, un nouvel instrument de puissance pour les États ?",
+            choices: [
+                { t: "SUJET : Les États souverains.", c: true, p: 20 },
+                { t: "OBJET : La connaissance comme ressource immatérielle.", c: true, p: 20 },
+                { t: "RELATION : Un rapport de force (instrument de puissance).", c: true, p: 20 },
+                { t: "DÉCOR : L'évolution du prix du papier.", c: false, p: -15 }
+            ], req: 3
+        },
+        {
+            id: 1, title: "Abstraction Conceptuelle", 
+            target: "Transformer le sujet en tension entre 'Soft Power' et 'Domination technologique'.",
+            subject: "La connaissance, vecteur de puissance.",
+            choices: [
+                { t: "Penser l'asymétrie entre États innovateurs et États consommateurs.", c: true, p: 25 },
+                { t: "Évoquer les dates de création de Google et Facebook.", c: false, p: -20 },
+                { t: "Utiliser le concept de 'Souveraineté numérique'.", c: true, p: 25 }
+            ], req: 2
+        },
+        {
+            id: 2, title: "Mécanique du Paradoxe", 
+            target: "Bien que le savoir soit partageable (bien commun), il est l'objet d'une guerre des brevets.",
+            subject: "Partage vs Propriété.",
+            choices: [
+                { t: "Connecteur : 'Pourtant / Dans un même temps'.", c: true, p: 30 },
+                { t: "Idée : La tension entre 'Libre accès' et 'Secret industriel'.", c: true, p: 30 },
+                { t: "Fait : Le nombre d'utilisateurs de Wikipedia.", c: false, p: -15 }
+            ], req: 2
+        },
+        {
+            id: 3, title: "Pivot de Problématique", 
+            target: "Dans quelle mesure l'espace est-il passé d'un horizon scientifique à un arsenal de puissance ?",
+            subject: "L'Espace.",
+            choices: [
+                { t: "Le pivot : Coopération internationale vs Arsenalisation.", c: true, p: 40 },
+                { t: "La question : Qui a gagné la course à la lune ?", c: false, p: -25 }
+            ], req: 1
+        },
+        {
+            id: 4, title: "Architecture Introduction", 
+            target: "L'entonnoir : Accroche ➔ Définition ➔ Paradoxe ➔ Plan.",
+            subject: "Dissertation complète.",
+            choices: [
+                { t: "Placer le paradoxe juste après la définition des termes.", c: true, p: 50 },
+                { t: "Donner la réponse au sujet dès la première ligne.", c: false, p: -40 }
+            ], req: 1
+        }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+    let goods = 0;
+    let bads = 0;
+
+    function render() {
+        const data = modules[currentIdx];
+        const zone = document.getElementById('exercise-zone');
+        
+        // Update Sidebar UI
+        document.querySelectorAll('.nav-item').forEach((n, idx) => {
+            n.classList.toggle('active', idx === currentIdx);
+        });
+
+        // Update Progress
+        document.getElementById('fill').style.width = ((currentIdx) / (modules.length - 1) * 100) + "%";
+
+        zone.innerHTML = `
+            <div class="target-box">
+                <div class="target-label">Modèle cible à atteindre</div>
+                <div class="target-text">"${data.target}"</div>
+            </div>
+            <h2 style="margin:0 0 10px 0;">Module ${data.id} : ${data.title}</h2>
+            <p style="color:var(--slate); margin-bottom:20px;">Sujet d'entraînement : <strong>${data.subject}</strong></p>
+            <div id="choices-list">
+                ${data.choices.map((c, i) => `<div class="choice" onclick="toggle(this)" data-correct="${c.c}" data-pts="${c.p}">${c.t}</div>`).join('')}
+            </div>
+            <button class="btn-action" onclick="validate()">Valider cette étape</button>
+        `;
+    }
+
+    function toggle(el) { el.classList.toggle('selected'); }
+
+    function validate() {
+        const data = modules[currentIdx];
+        const selected = document.querySelectorAll('.choice.selected');
+        
+        if(selected.length !== data.req) {
+            alert(`S'il te plaît, sélectionne ${data.req} briques pour ce module.`);
+            return;
+        }
+
+        let isOk = true;
+        selected.forEach(s => {
+            score += parseInt(s.dataset.pts);
+            if(s.dataset.correct === "true") { goods++; s.classList.add('correct'); }
+            else { bads++; isOk = false; s.classList.add('wrong'); }
+        });
+
+        updateStats();
+
+        if(isOk) {
+            alert("Excellent. Ce segment de raisonnement est acquis.");
+            if(currentIdx < modules.length - 1) {
+                currentIdx++;
+                render();
+            }
+        } else {
+            alert("Erreur de structure. Le score a été pénalisé. Analyse la cible.");
+            selected.forEach(s => s.classList.remove('selected', 'wrong', 'correct'));
+        }
+    }
+
+    function goToStep(idx) {
+        currentIdx = idx;
+        render();
+    }
+
+    function updateStats() {
+        document.getElementById('xp').innerText = score;
+        const total = goods + bads;
+        document.getElementById('pct').innerText = (Math.round((goods / total) * 100) || 0) + "%";
+    }
+
+    render();
+</script>
+</body>
+</html>
